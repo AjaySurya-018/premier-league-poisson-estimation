@@ -8,9 +8,9 @@ $$
 
 ## Question 1
 
-> Is it a discrete or continuous distribution? Can you give 3 examples
-> of phenomenons that could be modeled by such a distribution in
-> statistics?
+Is it a discrete or continuous distribution? Can you give 3 examples
+of phenomenons that could be modeled by such a distribution in
+statistics?
 
 **Solution.** The Poisson distribution is **discrete** because the possible counts form a
 countable set
@@ -21,20 +21,18 @@ when events occur independently at a roughly constant rate during the period or 
 For example, a team can average 1.5 goals per game even though it can only
 score a whole number of goals in any one game.
 
-\newpage
-
 ## Question 2
 
-> Compute the mean and the variance of this distribution as a function
-> of $\theta$.
->
-> Remark: that if $X_1$ and $X_2$ are two independent random variables
-> following a Poisson distribution with respective parameters $\lambda_1 > 0$ and $\lambda_2 > 0$, then $X_1+ X_2$ has a Poisson distribution of
-> parameter $\lambda_1+\lambda_2$. You
-> do not need to prove this result.
->
-> We are provided with $n$
-> independent observations of a Poisson random variable of parameter $\theta \in \Theta= \mathbb R_+^*$.
+Compute the mean and the variance of this distribution as a function
+of $\theta$.
+
+Remark: that if $X_1$ and $X_2$ are two independent random variables
+following a Poisson distribution with respective parameters $\lambda_1 > 0$ and $\lambda_2 > 0$, then $X_1+ X_2$ has a Poisson distribution of
+parameter $\lambda_1+\lambda_2$. You
+do not need to prove this result.
+
+We are provided with $n$
+independent observations of a Poisson random variable of parameter $\theta \in \Theta= \mathbb R_+^*$.
 
 **Solution.** Let $X\sim\mathcal P(\theta)$ with $\theta>0$. Multiplying the mass by
 $k$ cancels one factor in $k!$. The zero term vanishes, so
@@ -75,9 +73,11 @@ $$
 
 ## Question 3
 
-> - What are our observations? What distribution do they follow?
-> - Write the corresponding statistical model.
-> - What parameter are we trying to estimate?
+What are our observations? What distribution do they follow?
+
+Write the corresponding statistical model.
+
+What parameter are we trying to estimate?
 
 **Solution.** We observe counts $x_1,\ldots,x_n$, realizations of independent
 $X_i\sim\mathcal P(\theta)$ with a common unknown rate $\theta$.
@@ -90,12 +90,11 @@ $$
 All subsets of the countable sample space are measurable. Here $P_\theta^{\otimes n}$ means that the joint probability of observing
 $(x_1,\ldots,x_n)$ is the product of the $n$ individual probabilities. Our target $\theta$ is the expected count per observation.
 
-\newpage
-
 ## Question 4
 
-> - What is the likelihood function?
-> - Compute the Maximum Likelihood Estimator $\hat \theta_{ML}$.
+What is the likelihood function?
+
+Compute the Maximum Likelihood Estimator $\hat \theta_{ML}$.
 
 **Solution.** Write $s=\sum_{i=1}^n x_i$. To find the likelihood we keep the counts fixed and vary $\theta$.
 By independence,
@@ -136,8 +135,8 @@ Any two conventions on this event change probabilities by at most $e^{-n\theta}$
 
 ## Question 5
 
-> Prove that $\sqrt n (\hat \theta_{ML} -
-> \theta)$ converges in distribution as $n \to \infty$.
+Prove that $\sqrt n (\hat \theta_{ML} -
+\theta)$ converges in distribution as $n \to \infty$.
 
 **Solution.** By Q3 the counts are i.i.d., and by Q2 they have finite mean $\theta$ and finite
 positive variance $\theta$. The central limit theorem gives
@@ -157,21 +156,20 @@ As a check, $S_n=\sum_i X_i\sim\mathcal P(n\theta)$ by Poisson additivity.
 Thus $\operatorname{Var}(S_n/n)=\operatorname{Var}(S_n)/n^2=n\theta/n^2=\theta/n$, so the scaled error has variance
 $\theta$ for every $n$. Its finite-sample distribution is discrete.
 
-\newpage
-
 ## Question 6
 
-> - Prove that $\sqrt n \frac{\hat
-> \theta_{ML} - \theta}{\sqrt{\theta_{ML}}}$ converges in
-> distribution as $n \to \infty$.
-> - On R, verify that the distribution of the random variable $\sqrt n \frac{\hat \theta_{ML} -
-> \theta}{\sqrt{\theta_{ML}}}$ is what you found theoretically,
-> through a histogram and a QQ-plot (compute $Nattempts = 1000$ times the random
-> variable $\sqrt n_{sample} \frac{\hat
-> \theta_{ML} - \theta}{\sqrt{\theta_{ML}}}$ from a sample of size
-> $n_{sample}$ of simulated Poisson
-> data, with $\theta = 3$, like in
-> PC2).
+Prove that $\sqrt n \frac{\hat
+\theta_{ML} - \theta}{\sqrt{\theta_{ML}}}$ converges in
+distribution as $n \to \infty$.
+
+On R, verify that the distribution of the random variable $\sqrt n \frac{\hat \theta_{ML} -
+\theta}{\sqrt{\theta_{ML}}}$ is what you found theoretically,
+through a histogram and a QQ-plot (compute $Nattempts = 1000$ times the random
+variable $\sqrt n_{sample} \frac{\hat
+\theta_{ML} - \theta}{\sqrt{\theta_{ML}}}$ from a sample of size
+$n_{sample}$ of simulated Poisson
+data, with $\theta = 3$, like in
+PC2).
 
 **Solution.** We read $\theta_{ML}$ in the denominator as $\widehat\theta_{ML}=\bar X_n$.
 
@@ -208,17 +206,14 @@ n_sample <- 100L
 Nattempts <- 1000L
 est <- replicate(Nattempts, mean(rpois(n_sample, theta)))
 Tn <- ifelse(est == 0, 0, sqrt(n_sample) * (est - theta) / sqrt(est))
-mean(Tn)
-sd(Tn)
-quantile(Tn, c(0.025, 0.975))
+round(c(mean = mean(Tn), sd = sd(Tn),
+        quantile(Tn, c(0.025, 0.975))), 3)
 ```
 
 For a standard normal variable we expect a mean of 0 and a standard
 deviation of 1. Our values are `r round(mean(Tn),3)` and `r round(sd(Tn),3)`.
 These two numbers alone cannot tell us whether the shape is close to normal,
 so we also look at the histogram and the Q-Q plot.
-
-\newpage
 
 ### How close are the simulations to a standard normal?
 
@@ -251,24 +246,22 @@ negative and the denominator smaller, which can stretch the left tail.
 The plots support the approximation at $n=100$. The proof above establishes
 the limit.
 
-\newpage
-
 ## Question 7
 
-> For $\alpha \in (0,1)$, give an
-> asymptotic confidence interval of level $\alpha$, that is an interval
->
-> $$
-> [a_n(\alpha, (X_i)_{i \in \{1 \dots, n\}});
-> b_n(\alpha, (X_i)_{i \in \{1 \dots, n\}})],
-> $$
-> such that:
-> $$
-> \lim_{n \to +\infty} \mathbb P \bigg(\theta \in
-> \Big[a_n\left(\alpha, (X_i)_{i \in \{1 \dots, n\}}\right);
-> b_n\left(\alpha, (X_i)_{i \in \{1 \dots, n\}}\right)\Big] \bigg) \geq
-> 1-\alpha .
-> $$
+For $\alpha \in (0,1)$, give an
+asymptotic confidence interval of level $\alpha$, that is an interval
+
+$$
+[a_n(\alpha, (X_i)_{i \in \{1 \dots, n\}});
+b_n(\alpha, (X_i)_{i \in \{1 \dots, n\}})],
+$$
+such that:
+$$
+\lim_{n \to +\infty} \mathbb P \bigg(\theta \in
+\Big[a_n\left(\alpha, (X_i)_{i \in \{1 \dots, n\}}\right);
+b_n\left(\alpha, (X_i)_{i \in \{1 \dots, n\}}\right)\Big] \bigg) \geq
+1-\alpha .
+$$
 
 **Solution.** We follow the coverage formula in the question. For $0<\alpha<1$ the
 target coverage is $1-\alpha$. Let $z=\Phi^{-1}(1-\alpha/2)$,

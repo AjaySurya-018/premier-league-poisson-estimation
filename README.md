@@ -13,6 +13,6 @@ We first derive estimators and confidence intervals for a Poisson rate. We then 
 
 ## How we work
 
-Pull the latest changes from `main`, add solutions below the questions in your assigned files, and push those files directly to `main`. Ajay runs `Rscript build.R` to combine the sections into [report.Rmd](report.Rmd) and [report.pdf](report.pdf).
+Pull the latest changes from `main`, add the original question wording and your solutions in your assigned files, and push those files directly to `main`. Ruben starts Part 2 with its original heading in section 03. Ajay runs `Rscript build.R` to combine the sections into [report.Rmd](report.Rmd) and [report.pdf](report.pdf).
 
 We can work in parallel. Ruben can use the sample mean from Part 1 Q4. Both Part 2 sections can read [the season CSV](season-1718_csv.csv) independently. Shreyas can apply the interval from Part 1 Q7 separately to home goals (`FTHG`) and away goals (`FTAG`).
