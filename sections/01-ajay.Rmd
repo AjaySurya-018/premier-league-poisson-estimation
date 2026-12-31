@@ -1,0 +1,197 @@
+# Part 1. Estimating the Poisson rate
+
+## Q1. What does a Poisson variable count?
+
+The distribution is **discrete**. It assigns mass to each integer in
+$\mathbb N_0=\{0,1,2,\ldots\}$, including zero. For example, we could count
+goals by one team per match, calls to a help desk per hour, or printing
+defects per square metre of fabric. In each case a Poisson model is plausible
+when events occur independently at a roughly constant rate over the exposure.
+
+## Q2. Mean and variance
+
+Let $X\sim\mathcal P(\theta)$ with $\theta>0$. Multiplying the mass by
+$k$ cancels one factor in $k!$. The zero term vanishes, so
+$$
+\mathbb E_\theta X
+=e^{-\theta}\sum_{k=1}^\infty \frac{k\theta^k}{k!}
+=\theta e^{-\theta}\sum_{j=0}^\infty\frac{\theta^j}{j!}
+=\theta,
+$$
+where $j=k-1$ and the last sum equals $e^\theta$.
+
+For the variance, we need $\mathbb E_\theta X^2$. Writing
+$k^2=k(k-1)+k$ lets us cancel two factors in exactly the same way.
+The terms at $k=0,1$ both vanish in the factorial moment, giving
+$$
+\mathbb E_\theta[X(X-1)]
+=e^{-\theta}\sum_{k=2}^\infty\frac{\theta^k}{(k-2)!}
+=\theta^2 e^{-\theta}\sum_{j=0}^\infty\frac{\theta^j}{j!}
+=\theta^2.
+$$
+Hence $\mathbb E_\theta X^2=\theta^2+\theta$ and
+$$
+\boxed{\operatorname{Var}_\theta(X)
+=\mathbb E_\theta X^2-(\mathbb E_\theta X)^2
+=\theta^2+\theta-\theta^2=\theta.}
+$$
+
+## Q3. Observations and statistical model
+
+We observe counts $x_1,\ldots,x_n$, realizations of independent
+$X_i\sim\mathcal P(\theta)$ with a common unknown rate $\theta$.
+For example, each observation could be the number of home goals in one match.
+With $P_\theta(\{k\})=e^{-\theta}\theta^k/k!$, the model is
+$$
+\left(\mathbb N_0^n,\;2^{\mathbb N_0^n},\;
+\{P_\theta^{\otimes n}:\theta\in(0,\infty)\}\right).
+$$
+All subsets of the countable sample space are measurable. The product law
+expresses independence. Our target $\theta$ is the expected count per observation.
+
+\newpage
+
+## Q4. Likelihood and maximum
+
+Fix the observations and write $s=\sum_{i=1}^n x_i$. Independence gives
+$$
+L_n(\theta;x)=\prod_{i=1}^n\frac{e^{-\theta}\theta^{x_i}}{x_i!}
+=\frac{e^{-n\theta}\theta^s}{\prod_{i=1}^n x_i!}.
+$$
+The logarithm is strictly increasing, so we can maximize
+$$
+\ell_n(\theta)=-n\theta+s\log\theta-\sum_{i=1}^n\log(x_i!),
+\qquad
+\ell'_n(\theta)=-n+\frac{s}{\theta}.
+$$
+**Positive total.** If $s>0$, the score vanishes at $s/n$. Since
+$\ell''_n(\theta)=-s/\theta^2<0$ throughout the parameter space,
+this is the unique global maximum. Thus
+$\widehat\theta_{ML}=\bar X_n=n^{-1}\sum_i X_i$ on this event.
+
+**Zero total.** If $s=0$, every count is zero. Then $L_n=e^{-n\theta}$
+decreases strictly and approaches 1 as $\theta\downarrow0$. No MLE exists
+in $(0,\infty)$ for this sample. We extend the estimator by zero here,
+so $\widehat\theta_n=\bar X_n$ is defined everywhere. For fixed $\theta>0$,
+$$
+\mathbb P_\theta(\bar X_n=0)=\prod_{i=1}^n\mathbb P_\theta(X_i=0)
+=e^{-n\theta}\longrightarrow0.
+$$
+Any two conventions on this event change probabilities by at most $e^{-n\theta}$.
+
+## Q5. Limiting distribution of the estimation error
+
+By Q2, the observations are i.i.d. with finite mean $\theta$ and finite
+positive variance $\theta$. The central limit theorem gives
+$$
+\frac{\sum_{i=1}^n(X_i-\theta)}{\sqrt{n\theta}}
+=\frac{\sqrt n(\widehat\theta_n-\theta)}{\sqrt\theta}
+\xrightarrow{\mathcal D}\mathcal N(0,1).
+$$
+Multiplying by the fixed constant $\sqrt\theta$ gives
+$$
+\boxed{\sqrt n(\widehat\theta_n-\theta)
+\xrightarrow{\mathcal D}\mathcal N(0,\theta).}
+$$
+As a check, $S_n=\sum_i X_i\sim\mathcal P(n\theta)$ by Poisson additivity.
+Thus $\operatorname{Var}(S_n/n)=\theta/n$, so the scaled error has variance
+$\theta$ for every $n$. Its finite-sample distribution is discrete.
+
+\newpage
+
+## Q6. Replacing the unknown scale
+
+The law of large numbers gives $\bar X_n\xrightarrow{\mathbb P}\theta$.
+Since $x\mapsto\sqrt{\theta/x}$ is continuous at $\theta>0$,
+$\sqrt{\theta/\bar X_n}\xrightarrow{\mathbb P}1$ with any finite convention
+at zero. On $\bar X_n>0$, factor the statistic as
+$$
+T_n=\frac{\sqrt n(\bar X_n-\theta)}{\sqrt{\bar X_n}}
+=\frac{\sqrt n(\bar X_n-\theta)}{\sqrt\theta}
+\sqrt{\frac{\theta}{\bar X_n}}
+\xrightarrow{\mathcal D}\mathcal N(0,1).
+$$
+This follows from Q5 and Slutsky's theorem, which requires no independence
+between the factors. Set $T_n=0$ on the exceptional event from Q4.
+
+We draw 1,000 independent samples of size 100 at $\theta=3$. Each sample
+contributes one statistic. Both reference curves use the theoretical limit.
+
+```{r ajay-pivot, fig.width=7, fig.height=2.85, fig.cap=""}
+set.seed(51431)
+theta <- 3
+n_sample <- 100L
+Nattempts <- 1000L
+est <- replicate(Nattempts, mean(rpois(n_sample, theta)))
+Tn <- ifelse(est == 0, 0, sqrt(n_sample) * (est - theta) / sqrt(est))
+old <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1), cex = 0.85)
+hist(Tn, probability = TRUE, breaks = 20, col = "#9DD5D0",
+     border = "white", main = "Sampling density", xlab = "Statistic")
+curve(dnorm(x), add = TRUE, col = "#B64022", lwd = 2)
+qqnorm(Tn, pch = 16, cex = 0.55, col = "#176469",
+       main = "Normal Q-Q plot")
+abline(0, 1, col = "#B64022", lwd = 2)
+par(old)
+```
+
+The simulated mean is `r round(mean(Tn),3)` and the standard deviation is
+`r round(sd(Tn),3)`. The histogram follows the normal curve near the centre
+and the central quantiles lie close to the diagonal. Repeated values arise
+because the total count is an integer. Tail discrepancies are plausible
+at finite $n$, especially since small estimates also shrink the denominator.
+
+\newpage
+
+## Q7. Inverting the standardized statistic
+
+We follow the coverage formula in the question. For $0<\alpha<1$ the
+target coverage is $1-\alpha$. Let $z=\Phi^{-1}(1-\alpha/2)$,
+where $\Phi$ is the standard normal CDF. Symmetry gives
+$\Phi(z)-\Phi(-z)=1-\alpha$. Since the limiting distribution in Q6
+has no mass at either endpoint,
+$$
+\mathbb P_\theta(-z\le T_n\le z)\longrightarrow 1-\alpha.
+$$
+On $\bar X_n>0$, multiply by the positive estimated standard error
+$e_n=\sqrt{\bar X_n/n}$. Solving both inequalities for $\theta$ gives
+$$
+\begin{aligned}
+-z\le T_n\le z
+&\iff -ze_n\le\bar X_n-\theta\le ze_n\\
+&\iff \bar X_n-ze_n\le\theta\le\bar X_n+ze_n.
+\end{aligned}
+$$
+Thus the two-sided asymptotic confidence interval is
+$$
+\boxed{I_n=\left[\bar X_n-z\sqrt{\frac{\bar X_n}{n}},\;
+                    \bar X_n+z\sqrt{\frac{\bar X_n}{n}}\right].}
+$$
+If $\bar X_n=0$, this formula gives $[0,0]$, which misses every positive
+$\theta$ even though our convention gives $T_n=0$. Consequently
+$$
+\mathbb P_\theta(\theta\in I_n)
+=\mathbb P_\theta(|T_n|\le z)-e^{-n\theta}
+\longrightarrow 1-\alpha.
+$$
+Replacing a negative lower endpoint by zero leaves coverage unchanged for
+$\theta>0$. The approximation can be poor when $n\theta$ is small.
+
+### Numerical check at 95 percent
+
+Using the same samples as Q6, we compare simulated coverage with a direct
+calculation from $S_n\sim\mathcal P(n\theta)$. For a positive total $s$,
+coverage is equivalent to $|s-n\theta|\le z\sqrt s$.
+
+```{r ajay-coverage}
+z <- qnorm(0.975)
+sim <- mean(abs(est - theta) <= z * sqrt(est / n_sample))
+m <- n_sample * theta
+s <- 0:qpois(1 - 1e-12, m)
+inside <- abs(s - m) <= z * sqrt(s)
+direct <- sum(dpois(s[inside], m))
+```
+
+The simulation covers in `r round(sim*Nattempts)` of 1,000 trials.
+Summing the Poisson probabilities gives `r sprintf("%.4f", direct)`
+(omitted probability at most $10^{-12}$). The target 0.95 is a limit,
+so the finite-sample coverage need not equal it exactly.
