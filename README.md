@@ -1,6 +1,8 @@
 # Poisson inference for Premier League scores
 
-We estimate scoring rates and compare home and away goals using the 380 matches from 2017–18.
+[Read the PDF](report.pdf) · [View the combined R Markdown](report.Rmd)
+
+**Draft status** — Part 1 Q1–7 is complete. The remaining three section files are placeholders. Part 2 will compare home and away scoring rates across the 380 matches in the 2017–18 Premier League season.
 
 | Owner | Edit | Scope |
 |---|---|---|
@@ -11,20 +13,44 @@ We estimate scoring rates and compare home and away goals using the 380 matches 
 
 ## Working independently
 
-Edit only your section files. Start each question with a second-level heading and use unique R chunk labels. Add the Part 2 heading in 03. Load the data independently where needed with `read.csv("season-1718_csv.csv")`. FTHG is home (lambda), FTAG is away (mu). Each rate uses 380 observations.
+Update your local main branch before starting. Use a separate branch for your changes and open a pull request when ready. Anyone without write access can work from a fork.
 
-Ruben can use the sample mean as the extended MLE, with expectation theta and variance theta/n. Q10 uses divisor n, whereas R's var uses n-1. Shreyas can use the following for either goal vector.
+Edit only your section files. Leave out the YAML header because `build.R` adds it once. Start each question with a second-level heading and use unique R chunk labels. Add the Part 2 heading in 03.
+
+The sections run in order in one R session. Use distinct object names and load the CSV in each section that needs it so nobody has to wait for another section. Run from the repository root.
+
+```r
+matches <- read.csv("season-1718_csv.csv")
+stopifnot(nrow(matches) == 380, !anyNA(matches[c("FTHG", "FTAG")]))
+```
+
+Each row is one match. FTHG is the home goal count (rate λ), FTAG is the away goal count (rate μ), and FTR records a home win (H), draw (D) or away win (A). Use 380 observations for each rate. The simulated samples of size 100 in Part 1 are separate from these data.
+
+Ruben can use the sample mean as the extended MLE, with expectation theta and variance theta/n. Q10 uses divisor n, whereas R's var uses n-1. In Part 1 Q4 the sample mean extends the estimator by zero when all observations vanish. The original model excludes zero.
+
+For Part 2 Q5, apply the Part 1 Q7 interval separately to each goal vector. Here `alpha` is the total probability left in both tails, so 0.05 gives a nominal 95% interval.
 
 ```r
 goal_ci <- function(x, alpha = 0.05) {
   mean(x) + c(-1, 1) * qnorm(1 - alpha/2) * sqrt(mean(x)/length(x))
 }
+goal_ci(matches$FTHG)
+goal_ci(matches$FTAG)
 ```
+
+Interval overlap alone does not settle the comparison. Explain the test and its assumptions in Q6.
 
 ## Build
 
 Run `Rscript build.R` from the repository root with R, knitr, rmarkdown, Pandoc and either pdflatex or Tectonic. This regenerates [report.Rmd](report.Rmd) and [report.pdf](report.pdf). Never edit generated files by hand. Commit section changes separately and let Ajay regenerate the combined files after merging.
 
-The current draft covers Part 1 Q1–7 only. Before submission confirm full names, run a clean build with the CSV alongside the Rmd, and review both outputs. Only the Rmd and PDF go to Moodle.
+For the Tectonic build, Pandoc and Tectonic must be on your PATH. The first run may download LaTeX packages. With a standard LaTeX installation you can also knit the combined Rmd directly.
+
+## Submission checklist
+
+- Confirm all three full names in `build.R`. Only first names are currently included.
+- Rebuild after merging, then check the combined Rmd with the supplied CSV alongside it.
+- Review equations, figures and code in the PDF. Part 2 Q7 is optional.
+- One person uploads the Rmd and PDF to Moodle by January 6 at 23:59 Paris time.
 
 Course references for Part 1 include lecture slides 21–26, PC1 Exercise 7 and PC2 on confidence intervals and normal quantiles.
