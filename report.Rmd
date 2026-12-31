@@ -1,6 +1,6 @@
 ---
 title: "APM_51431_EP Stats: Homework"
-author: "Ajay, Ruben and Shreyas"
+author: "Ajay Jampana, Ruben Castillo and Shreyas Sridharan"
 date: ""
 papersize: a4
 geometry: margin=0.8in
@@ -34,14 +34,6 @@ score a whole number of goals in any one game.
 
 Compute the mean and the variance of this distribution as a function
 of $\theta$.
-
-Remark: that if $X_1$ and $X_2$ are two independent random variables
-following a Poisson distribution with respective parameters $\lambda_1 > 0$ and $\lambda_2 > 0$, then $X_1+ X_2$ has a Poisson distribution of
-parameter $\lambda_1+\lambda_2$. You
-do not need to prove this result.
-
-We are provided with $n$
-independent observations of a Poisson random variable of parameter $\theta \in \Theta= \mathbb R_+^*$.
 
 **Solution.** Let $X\sim\mathcal P(\theta)$ with $\theta>0$. Multiplying the mass by
 $k$ cancels one factor in $k!$. The zero term vanishes, so
@@ -79,6 +71,14 @@ $$
 =\mathbb E_\theta X^2-(\mathbb E_\theta X)^2
 =\theta^2+\theta-\theta^2=\theta.}
 $$
+
+Remark: that if $X_1$ and $X_2$ are two independent random variables
+following a Poisson distribution with respective parameters $\lambda_1 > 0$ and $\lambda_2 > 0$, then $X_1+ X_2$ has a Poisson distribution of
+parameter $\lambda_1+\lambda_2$. You
+do not need to prove this result.
+
+We are provided with $n$
+independent observations of a Poisson random variable of parameter $\theta \in \Theta= \mathbb R_+^*$.
 
 ## Question 3
 
@@ -134,8 +134,7 @@ $\widehat\theta_{ML}=\bar X_n=n^{-1}\sum_i X_i$ on this event.
 
 **Zero total.** If $s=0$, every count is zero. Then $L_n=e^{-n\theta}$
 decreases strictly and approaches 1 as $\theta\downarrow0$. No MLE exists
-in $(0,\infty)$ for this sample. We extend the estimator by zero here,
-so $\widehat\theta_n=\bar X_n$ is defined everywhere. For fixed $\theta>0$,
+in $(0,\infty)$ for this sample. From here on, we set $\widehat\theta_{ML}=0$ in this case, so $\widehat\theta_{ML}=\bar X_n$ is defined everywhere. For fixed $\theta>0$,
 $$
 \mathbb P_\theta(\bar X_n=0)=\prod_{i=1}^n\mathbb P_\theta(X_i=0)
 =e^{-n\theta}\longrightarrow0.
@@ -152,13 +151,13 @@ positive variance $\theta$. The central limit theorem gives
 $$
 \frac{\sum_{i=1}^n(X_i-\theta)}{\sqrt{n\theta}}
 =\frac{n\bar X_n-n\theta}{\sqrt n\sqrt\theta}
-=\frac{\sqrt n(\widehat\theta_n-\theta)}{\sqrt\theta}
+=\frac{\sqrt n(\widehat\theta_{ML}-\theta)}{\sqrt\theta}
 \xrightarrow{\mathcal D}\mathcal N(0,1).
 $$
 If $Z\sim\mathcal N(0,1)$, then $\sqrt\theta Z$ has mean zero and variance
 $(\sqrt\theta)^2\operatorname{Var}(Z)=\theta$. Multiplying both sides by $\sqrt\theta$ therefore gives
 $$
-\boxed{\sqrt n(\widehat\theta_n-\theta)
+\boxed{\sqrt n(\widehat\theta_{ML}-\theta)
 \xrightarrow{\mathcal D}\mathcal N(0,\theta).}
 $$
 As a check, $S_n=\sum_i X_i\sim\mathcal P(n\theta)$ by Poisson additivity.
@@ -186,8 +185,8 @@ In Q5 we divided by $\sqrt\theta$, but $\theta$ is exactly what we want to
 estimate. Can we replace it by the sample mean?
 
 By Q2, $\mathbb E_\theta|X_i|=\theta<\infty$, so the law of large numbers gives $\bar X_n\xrightarrow{\mathbb P}\theta$.
-Since $x\mapsto\sqrt{\theta/x}$ is continuous at $\theta>0$,
-$\sqrt{\theta/\bar X_n}\xrightarrow{\mathbb P}1$ with any finite convention
+Since $x\mapsto\sqrt{\theta/x}$ is continuous at $x=\theta>0$, the Continuous Mapping Theorem gives
+$\sqrt{\theta/\bar X_n}\xrightarrow{\mathbb P}\sqrt{\theta/\theta}=1$ with any finite convention
 at zero. On $\bar X_n>0$, factor the statistic as
 $$
 T_n=\frac{\sqrt n(\bar X_n-\theta)}{\sqrt{\bar X_n}}
@@ -224,13 +223,18 @@ deviation of 1. Our values are `r round(mean(Tn),3)` and `r round(sd(Tn),3)`.
 These two numbers alone cannot tell us whether the shape is close to normal,
 so we also look at the histogram and the Q-Q plot.
 
-### How close are the simulations to a standard normal?
+
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<12\baselineskip\newpage\fi
 
 ```{r ajay-hist, dev="pdf", fig.width=6.2, fig.height=2.65, fig.cap=""}
 par(mar = c(3.6, 4, 0.6, 1), mgp = c(2.2, 0.7, 0), las = 1)
-hist(Tn, probability = TRUE, breaks = seq(-4, 4, by = 0.4),
+width <- 0.4
+lo <- floor(min(Tn, -4) / width)
+hi <- ceiling(max(Tn, 4) / width)
+bins <- hist(Tn, breaks = (lo:hi) * width, plot = FALSE)
+plot(bins, freq = FALSE,
      main = "", xlab = "Simulated statistic", ylab = "Density",
-     col = "#9ACFCB", border = "white", ylim = c(0, 0.5))
+     col = "#9ACFCB", border = "white", ylim = c(0, max(0.5, bins$density)))
 curve(dnorm(x), add = TRUE, col = "#A13314", lwd = 2.5)
 legend("topright", "N(0, 1)", col = "#A13314", lwd = 2.5, bty = "n")
 ```
@@ -241,9 +245,10 @@ get smaller on both sides.
 
 ```{r ajay-qq, dev="pdf", fig.width=6.2, fig.height=2.65, fig.cap=""}
 par(mar = c(3.6, 4, 0.6, 1), mgp = c(2.2, 0.7, 0), las = 1)
+limits <- range(-4, 4, Tn, qnorm(ppoints(Tn)))
 qqnorm(Tn, main = "", pch = 16, cex = 0.65, col = "#145E68",
        xlab = "Standard normal quantiles", ylab = "Sample quantiles",
-       xlim = c(-4, 4), ylim = c(-4, 4))
+       xlim = limits, ylim = limits)
 abline(0, 1, col = "#A13314", lwd = 1.7, lty = 2)
 ```
 
@@ -292,10 +297,12 @@ $$
 \end{aligned}
 $$
 In the last step we multiplied by $-1$, reversed both inequalities and
-wrote the smaller endpoint first. Thus the two-sided asymptotic confidence interval is
+wrote the smaller endpoint first. Our interval is $I_n=[a_n,b_n]$, where
 $$
-\boxed{I_n=\left[\bar X_n-z\sqrt{\frac{\bar X_n}{n}},\;
-                    \bar X_n+z\sqrt{\frac{\bar X_n}{n}}\right].}
+\boxed{\begin{aligned}
+a_n(\alpha,(X_i)_{i=1}^n)&=\bar X_n-z\sqrt{\frac{\bar X_n}{n}},\\
+b_n(\alpha,(X_i)_{i=1}^n)&=\bar X_n+z\sqrt{\frac{\bar X_n}{n}}.
+\end{aligned}}
 $$
 If $\bar X_n=0$, this formula gives $[0,0]$, which misses every positive
 $\theta$ even though our convention gives $T_n=0$. Consequently
@@ -333,7 +340,17 @@ so the finite-sample coverage need not equal it exactly.
 
 <!-- Add your assigned questions and solutions here. -->
 
+```{r ruben-data, include=FALSE}
+pl <- read.csv("season-1718_csv.csv")
+```
+
 <!-- Add your assigned questions and solutions here. -->
+
+```{r shreyas-data, include=FALSE}
+if (!exists("pl", inherits = FALSE)) {
+  pl <- read.csv("season-1718_csv.csv")
+}
+```
 
 <!-- Add your assigned questions and solutions here. -->
 

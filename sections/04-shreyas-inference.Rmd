@@ -1,1 +1,7 @@
+```{r shreyas-data, include=FALSE}
+if (!exists("pl", inherits = FALSE)) {
+  pl <- read.csv("season-1718_csv.csv")
+}
+```
+
 <!-- Add your assigned questions and solutions here. -->
