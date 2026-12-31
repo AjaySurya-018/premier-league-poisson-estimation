@@ -1,5 +1,5 @@
 parts <- sort(list.files("sections", pattern = "\\.Rmd$", full.names = TRUE))
-writeLines(c("---", 'title: "Poisson inference for Premier League scores"',
+writeLines(c("---", 'title: "APM_51431_EP Stats: Homework"',
              'author: "Ajay, Ruben and Shreyas"', 'date: ""',
              'geometry: margin=0.85in', 'output: pdf_document', "---", "",
              unlist(lapply(parts, function(p) c(readLines(p), "")))), "report.Rmd")

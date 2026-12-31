@@ -1,1 +1,61 @@
-<!-- Add your section here. See README.md for question numbers. -->
+## Question 3
+
+> - Write the statistical model associated to the observation of $n$ match results. Do you think it is a
+> realistic model?
+> - Propose a method to estimate $\lambda$ and $\mu$.
+
+<!-- Add solution here. -->
+
+## Question 4
+
+> - Compute the empirical mean and variance of the number of goals of
+> 1)the visiting team 2) the home team.
+> - Compute the MLE estimators (of $\lambda,\mu$) for the Poisson model.
+> - Does the Poisson assumption look correct?
+
+<!-- Add solution here. -->
+
+## Question 5
+
+> - Compute the confidence intervals for $\lambda$ derived at question 7 (part 1),
+> and a similar confidence interval for $\mu$.
+> - Do you think the distribution of the number of goals scored by the
+> home team and the visiting team is the same?
+
+<!-- Add solution here. -->
+
+\newpage
+
+## Question 6
+
+> - What would be the best approach to answer the previous question?
+> Formalize the problem as a testing problem.
+>
+> - Use a t.test to give a more precise answer.
+>
+> - Comment on the assumptions of such a test. Are they valid,
+> “nearly valid”, or problematic?
+>
+> - What is the p-value of the test? What does that mean?
+>
+> - If you want a test of level $\alpha=0.05$, do you accept or reject the
+> null hypothesis?
+
+<!-- Add solution here. -->
+
+## Question 7*
+
+> The two favourite for the title of champion of Premier League this
+> year are Arsenal and Manchester City. In 2017/2018, the favorites were
+> Liverpool and Manchester city. Which one was the best back then? To
+> answer that question, we will compare the offence of both teams.
+>
+> - Create two vectors ManCity and Liverpool containing the goals scored
+> during the season, both away and home.
+> - Formalise the previous question as a testing problem and use a
+> t.test to answer it.
+> - If you want a test of level $\alpha=0.05$, do you accept or reject the
+> null hypothesis? How would you conlude on which team has the best
+> offence for the season 2017/2018?
+
+<!-- Add solution here. -->

@@ -1,1 +1,43 @@
-<!-- Add your section here. See README.md for question numbers. -->
+\newpage
+
+## Question 8
+
+> - Propose two estimators $\hat
+> \theta_1$ and $\hat \theta_2$
+> of $\theta$ based on the first and
+> second moments of a Poisson distribution.
+> - What can you say about $\hat
+> \theta_1$?
+
+<!-- Add solution here. -->
+
+## Question 9
+
+> Compute the bias, the variance, and the quadratic risk of $\hat\theta_{ML}$.
+
+<!-- Add solution here. -->
+
+## Question 10
+
+> Let $\hat \theta_2 =
+> \frac{1}{n}\sum_{i=1}^{n}(X_i-\bar X_n)^2$, with $\bar X_n= \frac{1}{n}\sum_{i=1}^{n}X_i$.
+> Show that:
+>
+> $$
+> \hat \theta_2
+> =  \frac{1}{n}\sum_{i=1}^{n}(X_i-\theta)^2 - (\theta-\bar
+> X_n)^2.
+> $$
+
+<!-- Add solution here. -->
+
+## Question 11
+
+> - Compute $\mathbb E(\theta-\bar
+> X_n)^2$.
+>
+> - Prove that $\hat \theta_2$ is
+> an biased estimator of $\theta$ and
+> give the bias. How can we get an unbiased estimator?
+
+<!-- Add solution here. -->

@@ -1,16 +1,26 @@
 ---
-title: "Poisson inference for Premier League scores"
+title: "APM_51431_EP Stats: Homework"
 author: "Ajay, Ruben and Shreyas"
 date: ""
 geometry: margin=0.85in
 output: pdf_document
 ---
 
-# Part 1. Estimating the Poisson rate
+# Part 1: Estimating parameters of a Poisson distribution to model the number of goals scored in football
 
-## Q1. What does a Poisson variable count?
+We recall that the Poisson distribution with parameter $\theta > 0$ has a pdf given by $(p(\theta,k), k \in \mathbb N)$ w.r.t the
+counting measure on $\mathbb N$:
+$$
+p(\theta,k)= \exp(-\theta) \frac{\theta^k}{k !}\,.
+$$
 
-The Poisson distribution is **discrete** because the possible counts form a
+## Question 1
+
+> Is it a discrete or continuous distribution? Can you give 3 examples
+> of phenomenons that could be modeled by such a distribution in
+> statistics?
+
+**Solution.** The Poisson distribution is **discrete** because the possible counts form a
 countable set
 $\mathbb N_0=\{0,1,2,\ldots\}$, including zero. For example, we could count
 goals by one team per match, calls to a help desk per hour, or printing
@@ -19,9 +29,22 @@ when events occur independently at a roughly constant rate during the period or 
 For example, a team can average 1.5 goals per game even though it can only
 score a whole number of goals in any one game.
 
-## Q2. Mean and variance
+\newpage
 
-Let $X\sim\mathcal P(\theta)$ with $\theta>0$. Multiplying the mass by
+## Question 2
+
+> Compute the mean and the variance of this distribution as a function
+> of $\theta$.
+>
+> Remark: that if $X_1$ and $X_2$ are two independent random variables
+> following a Poisson distribution with respective parameters $\lambda_1 > 0$ and $\lambda_2 > 0$, then $X_1+ X_2$ has a Poisson distribution of
+> parameter $\lambda_1+\lambda_2$. You
+> do not need to prove this result.
+>
+> We are provided with $n$
+> independent observations of a Poisson random variable of parameter $\theta \in \Theta= \mathbb R_+^*$.
+
+**Solution.** Let $X\sim\mathcal P(\theta)$ with $\theta>0$. Multiplying the mass by
 $k$ cancels one factor in $k!$. The zero term vanishes, so
 $$
 \mathbb E_\theta X
@@ -58,9 +81,13 @@ $$
 =\theta^2+\theta-\theta^2=\theta.}
 $$
 
-## Q3. Observations and statistical model
+## Question 3
 
-We observe counts $x_1,\ldots,x_n$, realizations of independent
+> - What are our observations? What distribution do they follow?
+> - Write the corresponding statistical model.
+> - What parameter are we trying to estimate?
+
+**Solution.** We observe counts $x_1,\ldots,x_n$, realizations of independent
 $X_i\sim\mathcal P(\theta)$ with a common unknown rate $\theta$.
 For example, each observation could be the number of home goals in one match.
 With $P_\theta(\{k\})=e^{-\theta}\theta^k/k!$, the model is
@@ -73,9 +100,12 @@ $(x_1,\ldots,x_n)$ is the product of the $n$ individual probabilities. Our targe
 
 \newpage
 
-## Q4. Likelihood and maximum
+## Question 4
 
-Write $s=\sum_{i=1}^n x_i$. To find the likelihood we keep the counts fixed and vary $\theta$.
+> - What is the likelihood function?
+> - Compute the Maximum Likelihood Estimator $\hat \theta_{ML}$.
+
+**Solution.** Write $s=\sum_{i=1}^n x_i$. To find the likelihood we keep the counts fixed and vary $\theta$.
 By independence,
 $$
 L_n(\theta;x)=\prod_{i=1}^n\frac{e^{-\theta}\theta^{x_i}}{x_i!}
@@ -112,9 +142,12 @@ $$
 $$
 Any two conventions on this event change probabilities by at most $e^{-n\theta}$.
 
-## Q5. Limiting distribution of the estimation error
+## Question 5
 
-By Q3 the counts are i.i.d., and by Q2 they have finite mean $\theta$ and finite
+> Prove that $\sqrt n (\hat \theta_{ML} -
+> \theta)$ converges in distribution as $n \to \infty$.
+
+**Solution.** By Q3 the counts are i.i.d., and by Q2 they have finite mean $\theta$ and finite
 positive variance $\theta$. The central limit theorem gives
 $$
 \frac{\sum_{i=1}^n(X_i-\theta)}{\sqrt{n\theta}}
@@ -134,7 +167,21 @@ $\theta$ for every $n$. Its finite-sample distribution is discrete.
 
 \newpage
 
-## Q6. Replacing the unknown scale
+## Question 6
+
+> - Prove that $\sqrt n \frac{\hat
+> \theta_{ML} - \theta}{\sqrt{\theta_{ML}}}$ converges in
+> distribution as $n \to \infty$.
+> - On R, verify that the distribution of the random variable $\sqrt n \frac{\hat \theta_{ML} -
+> \theta}{\sqrt{\theta_{ML}}}$ is what you found theoretically,
+> through a histogram and a QQ-plot (compute $Nattempts = 1000$ times the random
+> variable $\sqrt n_{sample} \frac{\hat
+> \theta_{ML} - \theta}{\sqrt{\theta_{ML}}}$ from a sample of size
+> $n_{sample}$ of simulated Poisson
+> data, with $\theta = 3$, like in
+> PC2).
+
+**Solution.** We read $\theta_{ML}$ in the denominator as $\widehat\theta_{ML}=\bar X_n$.
 
 In Q5 we divided by $\sqrt\theta$, but $\theta$ is exactly what we want to
 estimate. Can we replace it by the sample mean?
@@ -181,7 +228,7 @@ so we also look at the histogram and the Q-Q plot.
 
 \newpage
 
-### Q6. How close are the simulations to a standard normal?
+### How close are the simulations to a standard normal?
 
 ```{r ajay-hist, dev="pdf", fig.width=6.2, fig.height=2.65, fig.cap=""}
 par(mar = c(3.6, 4, 0.6, 1), mgp = c(2.2, 0.7, 0), las = 1)
@@ -214,9 +261,24 @@ the limit.
 
 \newpage
 
-## Q7. Inverting the standardized statistic
+## Question 7
 
-We follow the coverage formula in the question. For $0<\alpha<1$ the
+> For $\alpha \in (0,1)$, give an
+> asymptotic confidence interval of level $\alpha$, that is an interval
+>
+> $$
+> [a_n(\alpha, (X_i)_{i \in \{1 \dots, n\}});
+> b_n(\alpha, (X_i)_{i \in \{1 \dots, n\}})],
+> $$
+> such that:
+> $$
+> \lim_{n \to +\infty} \mathbb P \bigg(\theta \in
+> \Big[a_n\left(\alpha, (X_i)_{i \in \{1 \dots, n\}}\right);
+> b_n\left(\alpha, (X_i)_{i \in \{1 \dots, n\}}\right)\Big] \bigg) \geq
+> 1-\alpha .
+> $$
+
+**Solution.** We follow the coverage formula in the question. For $0<\alpha<1$ the
 target coverage is $1-\alpha$. Let $z=\Phi^{-1}(1-\alpha/2)$,
 where $\Phi$ is the standard normal CDF. We put probability $\alpha/2$ in each tail.
 By symmetry, $\Phi(-z)=1-\Phi(z)=\alpha/2$. This gives
@@ -275,9 +337,139 @@ Summing the Poisson probabilities gives `r sprintf("%.4f", direct)`
 (omitted probability at most $10^{-12}$). The target 0.95 is a limit,
 so the finite-sample coverage need not equal it exactly.
 
-<!-- Add your section here. See README.md for question numbers. -->
+\newpage
 
-<!-- Add your section here. See README.md for question numbers. -->
+## Question 8
 
-<!-- Add your section here. See README.md for question numbers. -->
+> - Propose two estimators $\hat
+> \theta_1$ and $\hat \theta_2$
+> of $\theta$ based on the first and
+> second moments of a Poisson distribution.
+> - What can you say about $\hat
+> \theta_1$?
+
+<!-- Add solution here. -->
+
+## Question 9
+
+> Compute the bias, the variance, and the quadratic risk of $\hat\theta_{ML}$.
+
+<!-- Add solution here. -->
+
+## Question 10
+
+> Let $\hat \theta_2 =
+> \frac{1}{n}\sum_{i=1}^{n}(X_i-\bar X_n)^2$, with $\bar X_n= \frac{1}{n}\sum_{i=1}^{n}X_i$.
+> Show that:
+>
+> $$
+> \hat \theta_2
+> =  \frac{1}{n}\sum_{i=1}^{n}(X_i-\theta)^2 - (\theta-\bar
+> X_n)^2.
+> $$
+
+<!-- Add solution here. -->
+
+## Question 11
+
+> - Compute $\mathbb E(\theta-\bar
+> X_n)^2$.
+>
+> - Prove that $\hat \theta_2$ is
+> an biased estimator of $\theta$ and
+> give the bias. How can we get an unbiased estimator?
+
+<!-- Add solution here. -->
+
+\newpage
+
+# Part 2: Application to Premier League scores.
+
+We want to model the number of goals during a soccer game by a
+Poisson distribution. We first model the number of goals of the local
+team and of the visiting team are independent Poisson, resp. with
+parameter $\lambda>0$ and $\mu>0$.
+
+## Question 1
+
+> - Load the season-1718_csv file and describe what it contains.
+> - What do the variables FTHG, FTAG, FTR correspond to?
+
+<!-- Add solution here. -->
+
+## Question 2
+
+> Exploring the dataset:
+>
+> - Compute the number of points over the season of each team (victory =
+> 3 points, draw=1 point), the number of points in “home” matches, the
+> number of points in “away” matches. How many points did Arsenal score
+> and what was its rank?
+> - Compare the histogram of the total number of points at home and
+> away.
+> - Fit a density to those histograms.
+
+<!-- Add solution here. -->
+
+## Question 3
+
+> - Write the statistical model associated to the observation of $n$ match results. Do you think it is a
+> realistic model?
+> - Propose a method to estimate $\lambda$ and $\mu$.
+
+<!-- Add solution here. -->
+
+## Question 4
+
+> - Compute the empirical mean and variance of the number of goals of
+> 1)the visiting team 2) the home team.
+> - Compute the MLE estimators (of $\lambda,\mu$) for the Poisson model.
+> - Does the Poisson assumption look correct?
+
+<!-- Add solution here. -->
+
+## Question 5
+
+> - Compute the confidence intervals for $\lambda$ derived at question 7 (part 1),
+> and a similar confidence interval for $\mu$.
+> - Do you think the distribution of the number of goals scored by the
+> home team and the visiting team is the same?
+
+<!-- Add solution here. -->
+
+\newpage
+
+## Question 6
+
+> - What would be the best approach to answer the previous question?
+> Formalize the problem as a testing problem.
+>
+> - Use a t.test to give a more precise answer.
+>
+> - Comment on the assumptions of such a test. Are they valid,
+> “nearly valid”, or problematic?
+>
+> - What is the p-value of the test? What does that mean?
+>
+> - If you want a test of level $\alpha=0.05$, do you accept or reject the
+> null hypothesis?
+
+<!-- Add solution here. -->
+
+## Question 7*
+
+> The two favourite for the title of champion of Premier League this
+> year are Arsenal and Manchester City. In 2017/2018, the favorites were
+> Liverpool and Manchester city. Which one was the best back then? To
+> answer that question, we will compare the offence of both teams.
+>
+> - Create two vectors ManCity and Liverpool containing the goals scored
+> during the season, both away and home.
+> - Formalise the previous question as a testing problem and use a
+> t.test to answer it.
+> - If you want a test of level $\alpha=0.05$, do you accept or reject the
+> null hypothesis? How would you conlude on which team has the best
+> offence for the season 2017/2018?
+
+<!-- Add solution here. -->
 

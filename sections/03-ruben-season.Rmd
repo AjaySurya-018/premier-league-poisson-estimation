@@ -1,1 +1,29 @@
-<!-- Add your section here. See README.md for question numbers. -->
+\newpage
+
+# Part 2: Application to Premier League scores.
+
+We want to model the number of goals during a soccer game by a
+Poisson distribution. We first model the number of goals of the local
+team and of the visiting team are independent Poisson, resp. with
+parameter $\lambda>0$ and $\mu>0$.
+
+## Question 1
+
+> - Load the season-1718_csv file and describe what it contains.
+> - What do the variables FTHG, FTAG, FTR correspond to?
+
+<!-- Add solution here. -->
+
+## Question 2
+
+> Exploring the dataset:
+>
+> - Compute the number of points over the season of each team (victory =
+> 3 points, draw=1 point), the number of points in “home” matches, the
+> number of points in “away” matches. How many points did Arsenal score
+> and what was its rank?
+> - Compare the histogram of the total number of points at home and
+> away.
+> - Fit a density to those histograms.
+
+<!-- Add solution here. -->
