@@ -4,4 +4,347 @@ if (!exists("pl", inherits = FALSE)) {
 }
 ```
 
-<!-- Add your assigned questions and solutions here. -->
+## Question 3
+
+Write the statistical model associated to the observation of $n$ match results. Do you think it is a
+realistic model?
+
+Propose a method to estimate $\lambda$ and $\mu$.
+
+**Solution.** For match $i=1,\ldots,n$, let $X_i$ be the number of goals of the home team and
+$Y_i$ the number of goals of the visiting team. We observe $n$ pairs $(X_i,Y_i)$, which we assume
+to be i.i.d. Within each match, $X_i\sim\mathcal P(\lambda)$ and $Y_i\sim\mathcal P(\mu)$ are independent.
+With $P_\theta(\{k\})=e^{-\theta}\theta^k/k!$ as in Part 1, the model is
+$$
+\left((\mathbb N_0^2)^n,\;2^{(\mathbb N_0^2)^n},\;
+\{(P_\lambda\otimes P_\mu)^{\otimes n}:(\lambda,\mu)\in(0,\infty)^2\}\right).
+$$
+The unknown parameter is the pair $(\lambda,\mu)$, the expected number of goals per match
+of the home team and of the visiting team. Here $n=380$.
+
+**Is it realistic?** It is a useful first approximation because goals are counts, they are fairly rare and
+they can occur at any time during a match. However, the model is a simplification. It gives
+every home team the same rate $\lambda$ and every visiting team the same rate $\mu$, although
+the rates depend on the attack and the defence of the two teams. The goals of the two teams may also be
+dependent, since they play against each other and change tactics according to the score.
+Finally, the same 20 teams play all season, so different matches are not perfectly independent,
+and a red card or tiredness can change the scoring rate during a match.
+The model is therefore simple and easy to interpret, but not fully realistic.
+
+**Estimation method.** We use maximum likelihood. By independence,
+$$
+L_n(\lambda,\mu)=\prod_{i=1}^n
+\frac{e^{-\lambda}\lambda^{X_i}}{X_i!}\,\frac{e^{-\mu}\mu^{Y_i}}{Y_i!}.
+$$
+Taking logs gives
+$$
+\ell_n(\lambda,\mu)=
+\left(-n\lambda+\log\lambda\sum_{i=1}^n X_i\right)
++\left(-n\mu+\log\mu\sum_{i=1}^n Y_i\right)
+-\sum_{i=1}^n\log(X_i!\,Y_i!).
+$$
+The first bracket depends only on $\lambda$ and the second only on $\mu$, so we can maximise them
+separately. Each one is the problem solved in Part 1, Q4. When both goal totals are
+positive, which is the case here,
+$$
+\boxed{\widehat\lambda_{ML}=\bar X_n=\frac1n\sum_{i=1}^nX_i,\qquad
+\widehat\mu_{ML}=\bar Y_n=\frac1n\sum_{i=1}^nY_i.}
+$$
+The method of moments based on the mean gives the same estimators, because
+$\mathbb E X_i=\lambda$ and $\mathbb E Y_i=\mu$.
+
+## Question 4
+
+Compute the empirical mean and variance of the number of goals of
+1) the visiting team 2) the home team.
+
+Compute the MLE estimators (of $\lambda,\mu$) for the Poisson model.
+
+Does the Poisson assumption look correct?
+
+**Solution.** The visiting team's goals are in `FTAG` and the home team's goals are in `FTHG`.
+The R function `var` uses the divisor $n-1$, so it gives the unbiased estimator of the variance.
+
+```{r shreyas-moments}
+home_goals <- pl$FTHG
+away_goals <- pl$FTAG
+goal_summary <- rbind(
+  visiting = c(total = sum(away_goals), mean = mean(away_goals), var = var(away_goals)),
+  home     = c(total = sum(home_goals), mean = mean(home_goals), var = var(home_goals)))
+round(cbind(goal_summary, ratio = goal_summary[, "var"] / goal_summary[, "mean"]), 3)
+```
+
+**Maximum likelihood estimators.** By Q3 they are the two empirical means.
+
+```{r shreyas-mle}
+lambda_hat <- mean(home_goals)
+mu_hat <- mean(away_goals)
+round(c(lambda_hat = lambda_hat, mu_hat = mu_hat), 3)
+```
+
+Thus
+$$
+\boxed{\widehat\lambda_{ML}=\frac{582}{380}\simeq `r sprintf("%.3f", lambda_hat)`,\qquad
+\widehat\mu_{ML}=\frac{436}{380}\simeq `r sprintf("%.3f", mu_hat)`.}
+$$
+On average, the home team scored about `r sprintf("%.2f", lambda_hat - mu_hat)` more goals per
+match than the visiting team.
+
+### Checking the Poisson assumption
+
+We compare the observed number of matches for each goal count $k$ with the number
+expected under the fitted Poisson distribution, $n\,p(\widehat\lambda_{ML},k)$ for the home team and
+$n\,p(\widehat\mu_{ML},k)$ for the visiting team.
+
+```{r shreyas-fit, dev="pdf", fig.width=6.8, fig.height=2.9, fig.cap=""}
+plot_fit <- function(goals, title) {
+  k <- 0:7
+  observed <- as.numeric(table(factor(goals, levels = k)))
+  expected <- length(goals) * dpois(k, mean(goals))
+  mid <- barplot(observed, names.arg = k, col = "#9ACFCB", border = "white",
+                 ylim = c(0, 160), main = title,
+                 xlab = "Goals in a match", ylab = "Number of matches")
+  points(mid, expected, type = "b", pch = 16, col = "#A13314")
+  legend("topright", c("Observed", "Fitted Poisson"), pch = c(15, 16),
+         col = c("#9ACFCB", "#A13314"), bty = "n")
+}
+par(mfrow = c(1, 2), mar = c(3.6, 4, 1.6, 1), mgp = c(2.4, 0.7, 0), las = 1)
+plot_fit(home_goals, "Home team")
+plot_fit(away_goals, "Visiting team")
+```
+
+**Bar plots.** The general shape is well reproduced. However, for both teams there are more
+matches with zero goals and more matches with four goals than the Poisson model predicts.
+
+**Mean and variance.** By Part 1, Q2, a Poisson variable has equal mean and variance. Here the
+variances are larger than the means, by about 21% for the visiting team and 17% for the home team.
+This is called overdispersion. To see whether chance could explain it, we use
+$$
+D_n=\frac{\sum_{i=1}^n(X_i-\bar X_n)^2}{\bar X_n},
+$$
+which approximately follows a $\chi^2_{n-1}$ distribution when the counts are i.i.d. Poisson.
+A large value indicates overdispersion, so we compute the upper-tail p-value.
+
+```{r shreyas-dispersion}
+dispersion_test <- function(goals) {
+  D <- sum((goals - mean(goals))^2) / mean(goals)
+  c(D = D, p_value = pchisq(D, df = length(goals) - 1, lower.tail = FALSE))
+}
+round(rbind(visiting = dispersion_test(away_goals),
+            home = dispersion_test(home_goals)), 4)
+```
+
+Both p-values are below 0.05, so the excess variance is hard to explain by chance alone.
+The Poisson distribution is a **reasonable approximation, but it is not exactly correct**.
+
+A natural explanation is that the teams do not all have the same strength. If the rate $\Theta$
+varies from match to match and $X$ is Poisson given $\Theta$, then
+$$
+\operatorname{Var}(X)=\mathbb E[\operatorname{Var}(X\mid\Theta)]+\operatorname{Var}(\mathbb E[X\mid\Theta])
+=\mathbb E[\Theta]+\operatorname{Var}(\Theta)\ge\mathbb E[\Theta]=\mathbb E[X].
+$$
+
+## Question 5
+
+Compute the confidence intervals for $\lambda$ derived at question 7 (part 1),
+and a similar confidence interval for $\mu$.
+
+Do you think the distribution of the number of goals scored by the
+home team and the visiting team is the same?
+
+**Solution.** Let $z=\Phi^{-1}(1-\alpha/2)$. By Part 1, Q7, the intervals with asymptotic coverage
+$1-\alpha$ are
+$$
+\left[\bar X_n-z\sqrt{\frac{\bar X_n}{n}},\;\bar X_n+z\sqrt{\frac{\bar X_n}{n}}\right]
+\text{ for }\lambda,\qquad
+\left[\bar Y_n-z\sqrt{\frac{\bar Y_n}{n}},\;\bar Y_n+z\sqrt{\frac{\bar Y_n}{n}}\right]
+\text{ for }\mu.
+$$
+We take $\alpha=0.05$, so $z\simeq1.96$.
+
+```{r shreyas-ci}
+poisson_ci <- function(goals, alpha = 0.05) {
+  margin <- qnorm(1 - alpha / 2) * sqrt(mean(goals) / length(goals))
+  c(lower = mean(goals) - margin, upper = mean(goals) + margin)
+}
+ci_lambda <- poisson_ci(home_goals)
+ci_mu <- poisson_ci(away_goals)
+round(rbind(lambda = ci_lambda, mu = ci_mu), 3)
+```
+
+The approximate 95% confidence intervals are
+$$
+\boxed{\lambda\in[`r sprintf("%.3f", ci_lambda["lower"])`,\,`r sprintf("%.3f", ci_lambda["upper"])`],\qquad
+\mu\in[`r sprintf("%.3f", ci_mu["lower"])`,\,`r sprintf("%.3f", ci_mu["upper"])`].}
+$$
+
+**Effect of overdispersion.** These intervals assume that the variance equals the mean, which is only
+approximately true by Q4. We check them with intervals based on the empirical variance.
+
+```{r shreyas-ci-check}
+round(rbind(lambda = t.test(home_goals)$conf.int,
+            mu = t.test(away_goals)$conf.int), 3)
+```
+
+They are slightly wider, but they still do not overlap.
+
+**Are the two distributions the same?** Probably not. The whole interval for $\lambda$ is above the whole
+interval for $\mu$. In the Poisson model the distribution is determined by its parameter, so the
+two distributions are the same if and only if $\lambda=\mu$. The data suggest $\lambda>\mu$, which
+means an advantage for the home team.
+
+This comparison is only informal. Each interval has its own 5% risk of error, so the risk that
+at least one of them is wrong can be as large as about 10%. To control the risk of the comparison itself,
+we need a test.
+
+## Question 6
+
+What would be the best approach to answer the previous question?
+Formalize the problem as a testing problem.
+
+Use a t.test to give a more precise answer.
+
+Comment on the assumptions of such a test. Are they valid,
+"nearly valid", or problematic?
+
+What is the p-value of the test? What does that mean?
+
+If you want a test of level $\alpha=0.05$, do you accept or reject the
+null hypothesis?
+
+**Solution.** The best approach is a single test that compares the two parameters directly.
+We test
+$$
+\boxed{H_0:\lambda=\mu\qquad\text{against}\qquad H_1:\lambda\neq\mu.}
+$$
+Under $H_0$ the home and visiting teams have the same mean number of goals. In the Poisson
+model this means that they have the same distribution. We choose a two-sided alternative
+because the question does not fix a direction in advance.
+
+### Test in R
+
+We use Welch's two-sample t-test, the default in R, which does not assume equal variances.
+With $S_X^2$ and $S_Y^2$ the unbiased empirical variances, the statistic is
+$$
+T_n=\frac{\bar X_n-\bar Y_n}{\sqrt{S_X^2/n+S_Y^2/n}}.
+$$
+Under $H_0$ it approximately follows a Student distribution. We reject $H_0$ when $|T_n|$ is large.
+
+```{r shreyas-ttest}
+test_home_away <- t.test(home_goals, away_goals)
+test_home_away
+```
+
+We obtain $T_n\simeq`r sprintf("%.2f", test_home_away$statistic)`$. The 95% confidence interval for
+$\lambda-\mu$ is
+$[`r sprintf("%.3f", test_home_away$conf.int[1])`,\,`r sprintf("%.3f", test_home_away$conf.int[2])`]$,
+which contains only positive values.
+
+**Normality: nearly valid.** Goals are small whole numbers, so they are not Gaussian. However, the test uses the
+sample means, and with $n=380$ the central limit theorem makes them approximately Gaussian.
+
+**Equal variances: not needed.** The empirical variances are
+`r sprintf("%.2f", var(home_goals))` and `r sprintf("%.2f", var(away_goals))`. Welch's test allows them to differ.
+
+**Independent and identically distributed matches: problematic.** The teams have different strengths and each
+team plays 38 matches, so this is only an approximation. A t-test cannot fully correct it.
+
+**Independence of the two samples: questionable.** $X_i$ and $Y_i$ come from the same match. We therefore
+compute their correlation and run a paired t-test. It uses the differences $X_i-Y_i$, so it does not
+require $X_i$ and $Y_i$ to be independent.
+
+```{r shreyas-paired}
+test_paired <- t.test(home_goals, away_goals, paired = TRUE)
+round(c(correlation = cor(home_goals, away_goals),
+        t = unname(test_paired$statistic), p_value = test_paired$p.value), 5)
+```
+
+The correlation is weak and negative. Since
+$\operatorname{Var}(X_i-Y_i)=\operatorname{Var}(X_i)+\operatorname{Var}(Y_i)-2\operatorname{Cov}(X_i,Y_i)$,
+a negative covariance increases the variance of the difference, and the Welch test is slightly too
+optimistic. The paired test takes this into account and its p-value is still very small, so the
+conclusion is the same. Overall, the assumptions are nearly valid for this comparison.
+
+**p-value.** The p-value of the Welch test is about $3.0\times10^{-5}$. If $H_0$ and the assumptions of the test
+were true, we would observe a statistic at least as far from 0 as ours with probability about
+3 in 100,000. It is not the probability that $H_0$ is true.
+
+**Decision.** The p-value is smaller than $\alpha=0.05$, so we **reject $H_0$** at level 5%.
+The home and visiting teams do not have the same mean number of goals, so the two distributions are
+not the same. Since $\bar X_n>\bar Y_n$, the data show an advantage for the home team of about
+`r sprintf("%.2f", lambda_hat - mu_hat)` goals per match.
+
+## Question 7*
+
+The two favourite for the title of champion of Premier League this
+year are Arsenal and Manchester City. In 2017/2018, the favorites were
+Liverpool and Manchester city. Which one was the best back then? To
+answer that question, we will compare the offence of both teams.
+
+Create two vectors ManCity and Liverpool containing the goals scored
+during the season, both away and home.
+
+Formalise the previous question as a testing problem and use a
+t.test to answer it.
+
+If you want a test of level $\alpha=0.05$, do you accept or reject the
+null hypothesis? How would you conclude on which team has the best
+offence for the season 2017/2018?
+
+**Solution.** For each team we take `FTHG` when it plays at home and `FTAG` when it plays away.
+This gives 19 home matches and 19 away matches.
+
+```{r shreyas-vectors}
+team_goals <- function(team) {
+  c(pl$FTHG[pl$HomeTeam == team], pl$FTAG[pl$AwayTeam == team])
+}
+ManCity <- team_goals("Man City")
+Liverpool <- team_goals("Liverpool")
+ManCity
+Liverpool
+round(rbind(
+  ManCity = c(matches = length(ManCity), total = sum(ManCity),
+              mean = mean(ManCity), var = var(ManCity)),
+  Liverpool = c(length(Liverpool), sum(Liverpool), mean(Liverpool), var(Liverpool))), 3)
+```
+
+Let $\theta_M$ and $\theta_L$ be the expected number of goals per match of Manchester City and
+Liverpool. We test
+$$
+\boxed{H_0:\theta_M=\theta_L\qquad\text{against}\qquad H_1:\theta_M\neq\theta_L.}
+$$
+The test is two-sided because, before looking at the data, either team could have the better offence.
+
+### Test in R
+
+```{r shreyas-ttest-teams}
+test_teams <- t.test(ManCity, Liverpool)
+test_teams
+```
+
+**Decision.** The p-value is `r sprintf("%.3f", test_teams$p.value)`, which is larger than $\alpha=0.05$.
+We **do not reject $H_0$** at level 5%. In the same way, the 95% confidence interval for
+$\theta_M-\theta_L$ is
+$[`r sprintf("%.2f", test_teams$conf.int[1])`,\,`r sprintf("%.2f", test_teams$conf.int[2])`]$, which contains 0.
+
+**One-sided version.** We could also ask only whether Manchester City was better, with
+$H_1:\theta_M>\theta_L$.
+
+```{r shreyas-ttest-onesided}
+round(t.test(ManCity, Liverpool, alternative = "greater")$p.value, 3)
+```
+
+This p-value is still above 0.05, so the decision is the same. This version would
+only be justified if we had chosen the direction before seeing the data.
+
+**Assumptions.** The goals are not Gaussian, and with 38 matches per team the central limit theorem is
+less accurate than in Q6. The approximation remains reasonable because the counts are small and have no extreme values.
+The two samples are almost independent, since only the two matches between these teams
+appear in both vectors.
+
+**Conclusion.** Manchester City scored more goals, `r sum(ManCity)` against `r sum(Liverpool)`, or about
+`r sprintf("%.2f", mean(ManCity) - mean(Liverpool))` more per match. It had the best offence in the observed results.
+However, the difference is not statistically significant at level 5%, so random variation over 38
+matches could explain it. Not rejecting $H_0$ does not prove that the two offences were equal. The
+confidence interval is wide and also compatible with a clear advantage for Manchester City. With this
+test, we cannot conclude that one team had a truly better offence.
