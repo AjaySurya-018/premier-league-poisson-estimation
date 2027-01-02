@@ -1,4 +1,4 @@
-```{r shreyas-data, include=FALSE}
+```{r part2-data, include=FALSE}
 if (!exists("pl", inherits = FALSE)) {
   pl <- read.csv("season-1718_csv.csv")
 }
@@ -65,7 +65,7 @@ Does the Poisson assumption look correct?
 **Solution.** The visiting team's goals are in `FTAG` and the home team's goals are in `FTHG`.
 The R function `var` uses the divisor $n-1$, so it gives the unbiased estimator of the variance.
 
-```{r shreyas-moments}
+```{r part2-moments}
 home_goals <- pl$FTHG
 away_goals <- pl$FTAG
 goal_summary <- rbind(
@@ -76,7 +76,7 @@ round(cbind(goal_summary, ratio = goal_summary[, "var"] / goal_summary[, "mean"]
 
 **Maximum likelihood estimators.** By Q3 they are the two empirical means.
 
-```{r shreyas-mle}
+```{r part2-mle}
 lambda_hat <- mean(home_goals)
 mu_hat <- mean(away_goals)
 round(c(lambda_hat = lambda_hat, mu_hat = mu_hat), 3)
@@ -96,7 +96,7 @@ We compare the observed number of matches for each goal count $k$ with the numbe
 expected under the fitted Poisson distribution, $n\,p(\widehat\lambda_{ML},k)$ for the home team and
 $n\,p(\widehat\mu_{ML},k)$ for the visiting team.
 
-```{r shreyas-fit, dev="pdf", fig.width=6.8, fig.height=2.9, fig.cap=""}
+```{r part2-fit, dev="pdf", fig.width=6.8, fig.height=2.9, fig.cap=""}
 plot_fit <- function(goals, title) {
   k <- 0:7
   observed <- as.numeric(table(factor(goals, levels = k)))
@@ -125,7 +125,7 @@ $$
 which approximately follows a $\chi^2_{n-1}$ distribution when the counts are i.i.d. Poisson.
 A large value indicates overdispersion, so we compute the upper-tail p-value.
 
-```{r shreyas-dispersion}
+```{r part2-dispersion}
 dispersion_test <- function(goals) {
   D <- sum((goals - mean(goals))^2) / mean(goals)
   c(D = D, p_value = pchisq(D, df = length(goals) - 1, lower.tail = FALSE))
@@ -162,7 +162,7 @@ $$
 $$
 We take $\alpha=0.05$, so $z\simeq1.96$.
 
-```{r shreyas-ci}
+```{r part2-ci}
 poisson_ci <- function(goals, alpha = 0.05) {
   margin <- qnorm(1 - alpha / 2) * sqrt(mean(goals) / length(goals))
   c(lower = mean(goals) - margin, upper = mean(goals) + margin)
@@ -181,7 +181,7 @@ $$
 **Effect of overdispersion.** These intervals assume that the variance equals the mean, which is only
 approximately true by Q4. We check them with intervals based on the empirical variance.
 
-```{r shreyas-ci-check}
+```{r part2-ci-check}
 round(rbind(lambda = t.test(home_goals)$conf.int,
             mu = t.test(away_goals)$conf.int), 3)
 ```
@@ -230,7 +230,7 @@ T_n=\frac{\bar X_n-\bar Y_n}{\sqrt{S_X^2/n+S_Y^2/n}}.
 $$
 Under $H_0$ it approximately follows a Student distribution. We reject $H_0$ when $|T_n|$ is large.
 
-```{r shreyas-ttest}
+```{r part2-ttest}
 test_home_away <- t.test(home_goals, away_goals)
 test_home_away
 ```
@@ -253,7 +253,7 @@ team plays 38 matches, so this is only an approximation. A t-test cannot fully c
 compute their correlation and run a paired t-test. It uses the differences $X_i-Y_i$, so it does not
 require $X_i$ and $Y_i$ to be independent.
 
-```{r shreyas-paired}
+```{r part2-paired}
 test_paired <- t.test(home_goals, away_goals, paired = TRUE)
 round(c(correlation = cor(home_goals, away_goals),
         t = unname(test_paired$statistic), p_value = test_paired$p.value), 5)
@@ -294,7 +294,7 @@ offence for the season 2017/2018?
 **Solution.** For each team we take `FTHG` when it plays at home and `FTAG` when it plays away.
 This gives 19 home matches and 19 away matches.
 
-```{r shreyas-vectors}
+```{r part2-vectors}
 team_goals <- function(team) {
   c(pl$FTHG[pl$HomeTeam == team], pl$FTAG[pl$AwayTeam == team])
 }
@@ -317,7 +317,7 @@ The test is two-sided because, before looking at the data, either team could hav
 
 ### Test in R
 
-```{r shreyas-ttest-teams}
+```{r part2-ttest-teams}
 test_teams <- t.test(ManCity, Liverpool)
 test_teams
 ```
@@ -330,7 +330,7 @@ $[`r sprintf("%.2f", test_teams$conf.int[1])`,\,`r sprintf("%.2f", test_teams$co
 **One-sided version.** We could also ask only whether Manchester City was better, with
 $H_1:\theta_M>\theta_L$.
 
-```{r shreyas-ttest-onesided}
+```{r part2-ttest-onesided}
 round(t.test(ManCity, Liverpool, alternative = "greater")$p.value, 3)
 ```
 
